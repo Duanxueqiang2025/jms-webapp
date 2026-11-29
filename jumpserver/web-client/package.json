@@ -1,0 +1,41 @@
+{
+  "name": "jumpserver-web-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JumpServer Web asset browser with credential autofill (Electron)",
+  "main": "main.js",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.js && node --check preload.js && node --check preload-asset.js && node --check lib/jms.js && node --check lib/webproxy.js && node --check lib/fill-script.js && node --check renderer/renderer.js",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.jumpserver.webclient",
+    "productName": "JumpServer Web Client",
+    "files": [
+      "main.js",
+      "preload.js",
+      "preload-asset.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

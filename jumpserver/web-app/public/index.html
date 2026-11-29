@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JumpServer Web 资产</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="loginView" class="login-view">
+      <form id="loginForm" class="login-card" autocomplete="off">
+        <div class="login-brand">
+          <span class="brand-mark">JMS</span>
+          <div>
+            <h1>Web 资产网关</h1>
+            <p>通过服务端无头浏览器打开有权限的 Web 资产，账号密码在服务端完成代填。</p>
+          </div>
+        </div>
+        <label class="field">
+          <span>JumpServer 地址</span>
+          <input id="baseUrl" type="text" placeholder="http://192.168.158.188:8090" />
+        </label>
+        <label class="field">
+          <span>Web 代理地址（koko 5001）</span>
+          <input id="proxyUrl" type="text" placeholder="留空自动使用 http://主机:5001" />
+        </label>
+        <label class="field">
+          <span>用户名</span>
+          <input id="username" type="text" autocomplete="username" />
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="password" type="password" autocomplete="current-password" />
+        </label>
+        <button id="loginBtn" class="btn btn-primary btn-block" type="submit">登录</button>
+        <p id="loginError" class="login-error" hidden></p>
+        <p class="login-hint">
+          登录凭据仅用于向 JumpServer 换取令牌，令牌只保存在服务端内存中。
+        </p>
+      </form>
+    </div>
+
+    <div id="appView" class="app" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div class="brand">
+            <span class="brand-mark">JMS</span>
+            <span class="brand-title">Web 资产</span>
+          </div>
+          <button id="logoutBtn" class="btn btn-ghost btn-small" type="button">退出</button>
+        </div>
+        <div id="profileName" class="profile">未登录</div>
+
+        <div class="section-title">
+          <span>我的 Web 资产</span>
+          <button id="refreshBtn" class="btn btn-small" type="button">刷新</button>
+        </div>
+        <ul id="assetList" class="asset-list">
+          <li class="empty">登录后显示有权限的资产</li>
+        </ul>
+
+        <details class="advanced">
+          <summary>高级：本机代填覆盖</summary>
+          <p class="hint">
+            按资产 origin 覆盖选择器或输入方式，JSON 对象。示例：
+            <code>{"https://192.168.158.162":{"inputMode":"typing"}}</code>
+          </p>
+          <textarea id="overridesText" spellcheck="false"></textarea>
+          <div class="row">
+            <button id="saveOverridesBtn" class="btn btn-small" type="button">保存</button>
+            <button id="reloadOverridesBtn" class="btn btn-small btn-ghost" type="button">
+              重新载入
+            </button>
+          </div>
+        </details>
+      </aside>
+
+      <section class="workspace">
+        <header class="workspace-head">
+          <div class="asset-title">
+            <h2 id="assetTitle">未选择资产</h2>
+            <p id="assetAddress" class="muted">选择左侧资产查看连接信息</p>
+          </div>
+          <div id="assetControls" class="asset-controls" hidden>
+            <label class="inline-field">
+              <span>协议</span>
+              <select id="protocolSelect"></select>
+            </label>
+            <label class="inline-field">
+              <span>账号</span>
+              <select id="accountSelect"></select>
+            </label>
+            <button id="connectBtn" class="btn btn-primary" type="button">打开资产</button>
+          </div>
+        </header>
+
+        <div id="stage" class="stage">
+          <div id="stageEmpty" class="stage-empty">
+            <div class="stage-empty-inner">
+              <svg
+                class="stage-icon"
+                viewBox="0 0 64 52"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="58" height="38" rx="5" />
+                <path d="M32 41v8M20 49h24" />
+                <path d="M12 12h16M12 20h9" />
+              </svg>
+              <p>选择左侧 Web 资产，点击“打开资产”</p>
+              <p class="hint">
+                画面由服务端浏览器串流，账号密码在服务端完成代填，JumpServer 会记录本次会话。
+              </p>
+            </div>
+          </div>
+          <canvas id="screen" tabindex="0" hidden></canvas>
+          <div id="toolbar" class="toolbar" hidden>
+            <button data-act="back" class="tool-btn" title="后退" type="button">←</button>
+            <button data-act="forward" class="tool-btn" title="前进" type="button">→</button>
+            <button data-act="reload" class="tool-btn" title="重新加载" type="button">⟳</button>
+            <button data-act="fullscreen" class="tool-btn" title="全屏" type="button">⛶</button>
+            <span class="toolbar-sep"></span>
+            <input
+              id="textInput"
+              class="tool-input"
+              type="text"
+              placeholder="输入文字后回车（支持中文）"
+            />
+            <button data-act="disconnect" class="tool-btn tool-danger" title="断开" type="button">
+              断开
+            </button>
+          </div>
+          <input
+            id="keySink"
+            class="key-sink"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-hidden="true"
+          />
+        </div>
+
+        <div class="log-panel">
+          <div class="log-head">
+            <span>运行日志</span>
+            <button id="clearLogBtn" class="btn btn-small btn-ghost" type="button">清空</button>
+          </div>
+          <div id="log" class="log"></div>
+        </div>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

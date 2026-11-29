@@ -1,0 +1,17 @@
+{
+  "name": "jumpserver-web-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JumpServer Web asset viewer in the browser (Playwright + CDP screencast)",
+  "main": "server.js",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check lib/jms.js && node --check lib/webproxy.js && node --check lib/browser.js && node --check lib/stream.js && node --check public/app.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "playwright": "1.48.0",
+    "ws": "^8.18.0"
+  }
+}

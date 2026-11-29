@@ -1,0 +1,41 @@
+services:
+  jms-web-app:
+    build:
+      # 用 1Panel“编辑”方式创建编排时，compose 会被存到
+      # /opt/1panel/docker/compose/<名称>，此时请把下面改为源码绝对路径，
+      # 例如 context: /opt/jms-web-app
+      context: .
+      dockerfile: Dockerfile
+    image: jms-web-app:0.1.0
+    container_name: jms-web-app
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 20s
+    ports:
+      - "8091:8091"
+    environment:
+      PORT: "8091"
+      JMS_BASE_URL: "http://192.168.158.188:8090"
+      JMS_PROXY_URL: "http://192.168.158.188:5001"
+      MAX_SESSIONS: "4"
+      HEARTBEAT_MS: "60000"
+      DISCONNECT_GRACE_MS: "30000"
+      # 如 JumpServer 使用自签证书的 HTTPS，取消下面一行注释
+      # INSECURE_TLS: "1"
+    # Chromium 需要足够的共享内存，避免渲染进程崩溃
+    shm_size: "1gb"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8091/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

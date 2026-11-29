@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JumpServer Web Client</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark">JMS</span>
+        <span class="brand-title">Web 资产客户端</span>
+      </div>
+      <div class="profile" id="profile">未登录</div>
+    </header>
+
+    <main class="layout">
+      <section class="panel panel-left">
+        <h2>连接设置</h2>
+        <label class="field">
+          <span>JumpServer 地址</span>
+          <input id="baseUrl" type="text" placeholder="http://192.168.158.188:8090" />
+        </label>
+        <label class="field">
+          <span>Web 代理地址（koko 5001）</span>
+          <input id="proxyUrl" type="text" placeholder="留空则自动使用 http://<主机>:5001" />
+        </label>
+        <label class="switch">
+          <input id="insecureTls" type="checkbox" />
+          <span>允许 JumpServer 使用自签证书（HTTPS）</span>
+        </label>
+        <div class="row">
+          <button id="saveBtn" class="btn">保存设置</button>
+          <button id="loginBtn" class="btn btn-primary">登录</button>
+          <button id="logoutBtn" class="btn btn-ghost">退出</button>
+        </div>
+
+        <h2 class="section-title">
+          我的 Web 资产
+          <button id="refreshBtn" class="btn btn-small">刷新</button>
+        </h2>
+        <ul id="assetList" class="asset-list">
+          <li class="empty">登录后显示有权限的资产</li>
+        </ul>
+      </section>
+
+      <section class="panel panel-right">
+        <div id="detail" class="detail">
+          <p class="empty">选择左侧资产查看连接信息</p>
+        </div>
+
+        <h2 class="section-title">运行日志</h2>
+        <div id="log" class="log"></div>
+
+        <details class="advanced">
+          <summary>高级：本机代填覆盖（web-autofill.json）</summary>
+          <p class="hint">
+            按资产 origin 覆盖选择器或输入方式。键为 origin，例如
+            <code>https://192.168.158.162</code>；值为
+            <code>{ "inputMode": "typing", "delayMs": 800 }</code>。
+            inputMode 可选 auto（原生赋值）或 typing（模拟键盘输入）。
+            服务端仍需把自动代填设为“基本”并填写三个选择器，凭据才会下发。
+          </p>
+          <textarea id="overridesText" spellcheck="false"></textarea>
+          <div class="row">
+            <button id="saveOverridesBtn" class="btn btn-small">保存覆盖配置</button>
+            <button id="reloadOverridesBtn" class="btn btn-small btn-ghost">重新载入</button>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
